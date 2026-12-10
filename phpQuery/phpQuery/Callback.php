@@ -68,7 +68,13 @@ class CallbackBody extends Callback {
 			$param3 = null) {
 		$params = func_get_args();
 		$params = array_slice($params, 2);
-		$this->callback = create_function($paramList, $code);
+		static $functionId = 0;
+		do {
+			$functionName = 'phpQuery_callbackBody_'.(++$functionId).'_'
+				.str_replace('.', '', uniqid('', true));
+		} while (function_exists($functionName));
+		eval('function '.$functionName.'('.$paramList.') {'.$code.'}');
+		$this->callback = $functionName;
 		$this->params = $params;
 	}
 }

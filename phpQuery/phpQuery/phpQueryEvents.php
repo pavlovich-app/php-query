@@ -53,8 +53,12 @@ abstract class phpQueryEvents {
 					."node \n");//.phpQueryObject::whois($node)."\n");
 				$event->currentTarget = $node;
 				$eventNode = self::getNode($documentID, $node);
-				if (isset($eventNode->eventHandlers)) {
-					foreach($eventNode->eventHandlers as $eventType => $handlers) {
+				if ($eventNode) {
+					$eventKey = spl_object_hash($eventNode);
+					$eventHandlers = isset(phpQuery::$documents[$documentID]->events[$eventKey])
+						? phpQuery::$documents[$documentID]->events[$eventKey]
+						: array();
+					foreach($eventHandlers as $eventType => $handlers) {
 						$eventNamespace = null;
 						if (strpos($type, '.') !== false)
 							list($eventName, $eventNamespace) = explode('.', $eventType);
@@ -108,9 +112,10 @@ abstract class phpQueryEvents {
 		$eventNode = self::getNode($documentID, $node);
 		if (! $eventNode)
 			$eventNode = self::setNode($documentID, $node);
-		if (!isset($eventNode->eventHandlers[$type]))
-			$eventNode->eventHandlers[$type] = array();
-		$eventNode->eventHandlers[$type][] = array(
+		$eventKey = spl_object_hash($eventNode);
+		if (!isset(phpQuery::$documents[$documentID]->events[$eventKey][$type]))
+			phpQuery::$documents[$documentID]->events[$eventKey][$type] = array();
+		phpQuery::$documents[$documentID]->events[$eventKey][$type][] = array(
 			'callback' => $callback,
 			'data' => $data,
 		);
@@ -128,14 +133,19 @@ abstract class phpQueryEvents {
 	public static function remove($document, $node, $type = null, $callback = null) {
 		$documentID = phpQuery::getDocumentID($document);
 		$eventNode = self::getNode($documentID, $node);
-		if (is_object($eventNode) && isset($eventNode->eventHandlers[$type])) {
+		if (is_object($eventNode)) {
+			$eventKey = spl_object_hash($eventNode);
+			if (!isset(phpQuery::$documents[$documentID]->events[$eventKey][$type]))
+				return;
 			if ($callback) {
-				foreach($eventNode->eventHandlers[$type] as $k => $handler)
+				foreach(phpQuery::$documents[$documentID]->events[$eventKey][$type] as $k => $handler)
 					if ($handler['callback'] == $callback)
-						unset($eventNode->eventHandlers[$type][$k]);
+						unset(phpQuery::$documents[$documentID]->events[$eventKey][$type][$k]);
 			} else {
-				unset($eventNode->eventHandlers[$type]);
+				unset(phpQuery::$documents[$documentID]->events[$eventKey][$type]);
 			}
+			if (!phpQuery::$documents[$documentID]->events[$eventKey])
+				unset(phpQuery::$documents[$documentID]->events[$eventKey]);
 		}
 	}
 	protected static function getNode($documentID, $node) {

@@ -5,6 +5,8 @@ This one is installable via compser:
 composer require electrolinux/phpquery
 ```
 
+Requires PHP 8.0 or newer.
+
 **Note:** _I haven't used this package since many years, and just recently looked at the code: this is scary, buggy and unfinished. Please don't use it on any production server!_
 
 My intent is to have it easily integrated in differents projects, so available on packagist.

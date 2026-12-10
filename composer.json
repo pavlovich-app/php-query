@@ -22,10 +22,13 @@
 
     ],
     "require": {
-        "php": ">=5.3.0"
+        "php": ">=8.0.0"
     },
 
     "autoload": {
         "classmap": ["phpQuery/"]
+    },
+    "scripts": {
+        "test": "php tests/php85_compatibility.php"
     }
 }
