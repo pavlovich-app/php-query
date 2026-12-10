@@ -21,7 +21,7 @@ changes preserve the existing public method signatures and return values.
 Install the package with Composer:
 
 ```sh
-composer require electrolinux/phpquery
+composer require pavlovich-app/phpquery
 ```
 
 ## Quick start
