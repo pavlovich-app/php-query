@@ -9,6 +9,11 @@
     ,"authors": [
 
          {
+             "name": "Oleksandr Pavlovych"
+             ,"email": "pavlovych.dev@gmail.com"
+             ,"role": "Author"
+        }
+        ,{
              "name": "didier Belot"
              ,"role": "Packager, maintainer"
              ,"homepage": "https://github.com/electrolinux/phpquery"
